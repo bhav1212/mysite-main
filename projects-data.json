@@ -41,6 +41,20 @@
     "updated": "2026-12-13T14:44:28Z"
   },
   {
+    "name": "forkcast",
+    "url": "https://github.com/bhav1212/forkcast",
+    "description": "Compare two fitted forecasts and find observed scenarios where model choice changes the prediction.",
+    "topics": [
+      "data",
+      "portfolio",
+      "research",
+      "status-alpha"
+    ],
+    "language": "TypeScript",
+    "stars": 0,
+    "updated": "2026-12-13T17:07:34Z"
+  },
+  {
     "name": "harmonic-crate",
     "url": "https://github.com/bhav1212/harmonic-crate",
     "description": "Analyze local audio for tempo, Camelot key and energy, then export a scored DJ set without uploading music.",
