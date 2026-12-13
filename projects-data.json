@@ -241,6 +241,19 @@
     "updated": "2026-12-13T14:49:36Z"
   },
   {
+    "name": "sunday-league-draft",
+    "url": "https://github.com/bhav1212/sunday-league-draft",
+    "description": "Draft balanced teams from actual attendance while accounting for keepers and previous teammate pairings.",
+    "topics": [
+      "data",
+      "portfolio",
+      "status-alpha"
+    ],
+    "language": "TypeScript",
+    "stars": 0,
+    "updated": "2026-12-13T17:27:23Z"
+  },
+  {
     "name": "tripsync",
     "url": "https://github.com/bhav1212/tripsync",
     "description": "Collect group preferences and build a constrained itinerary with overnight bases, cost splits and calendar exports.",
