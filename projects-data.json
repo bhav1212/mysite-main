@@ -27,6 +27,19 @@
     "updated": "2026-12-13T14:42:26Z"
   },
   {
+    "name": "captiongap",
+    "url": "https://github.com/bhav1212/captiongap",
+    "description": "Review local lecture video and captions for missing visual context and export a human-authored timed description track.",
+    "topics": [
+      "education",
+      "portfolio",
+      "status-alpha"
+    ],
+    "language": "TypeScript",
+    "stars": 0,
+    "updated": "2026-12-13T17:24:11Z"
+  },
+  {
     "name": "csv-doctor",
     "url": "https://github.com/bhav1212/csv-doctor",
     "description": "Profile CSV and Excel data, review quality findings and export a reproducible pandas cleaning script.",
