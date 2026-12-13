@@ -107,6 +107,19 @@
     "updated": "2026-12-13T16:32:26Z"
   },
   {
+    "name": "pocket-foley",
+    "url": "https://github.com/bhav1212/pocket-foley",
+    "description": "Turn original recordings into a playable found-sound kit, sequence a beat and export real WAV files.",
+    "topics": [
+      "music",
+      "portfolio",
+      "status-alpha"
+    ],
+    "language": "TypeScript",
+    "stars": 0,
+    "updated": "2026-12-13T17:03:40Z"
+  },
+  {
     "name": "sahayak",
     "url": "https://github.com/bhav1212/sahayak",
     "description": "A local-first personal assistant with Markdown memory and an approval queue for calendar, mail and search.",
