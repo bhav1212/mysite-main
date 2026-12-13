@@ -94,6 +94,20 @@
     "updated": "2026-12-13T14:55:26Z"
   },
   {
+    "name": "map-from-memory",
+    "url": "https://github.com/bhav1212/map-from-memory",
+    "description": "Sketch a route from memory and compare its aligned shape with real street geometry or your own GeoJSON.",
+    "topics": [
+      "education",
+      "portfolio",
+      "status-alpha",
+      "travel"
+    ],
+    "language": "TypeScript",
+    "stars": 0,
+    "updated": "2026-12-13T17:11:33Z"
+  },
+  {
     "name": "mcp-germany",
     "url": "https://github.com/bhav1212/mcp-germany",
     "description": "Read-only MCP tools for DWD weather, Deutsche Bahn OpenBoards, German statistics and public or school holidays.",
