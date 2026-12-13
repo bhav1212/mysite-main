@@ -148,6 +148,20 @@
     "updated": "2026-12-13T17:03:40Z"
   },
   {
+    "name": "reststueck",
+    "url": "https://github.com/bhav1212/reststueck",
+    "description": "Calibrate a scrap-fabric photograph and fit measured pattern pieces with seam and grain constraints.",
+    "topics": [
+      "data",
+      "education",
+      "portfolio",
+      "status-alpha"
+    ],
+    "language": "TypeScript",
+    "stars": 0,
+    "updated": "2026-12-13T17:15:15Z"
+  },
+  {
     "name": "sahayak",
     "url": "https://github.com/bhav1212/sahayak",
     "description": "A local-first personal assistant with Markdown memory and an approval queue for calendar, mail and search.",
