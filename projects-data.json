@@ -82,7 +82,7 @@
   {
     "name": "mcp-germany",
     "url": "https://github.com/bhav1212/mcp-germany",
-    "description": "Read-only MCP tools for German weather, holidays, transport and statistics with clear source attribution.",
+    "description": "Read-only MCP tools for DWD weather, Deutsche Bahn OpenBoards, German statistics and public or school holidays.",
     "topics": [
       "agents",
       "germany",
@@ -91,7 +91,7 @@
     ],
     "language": "Python",
     "stars": 0,
-    "updated": "2026-12-13T14:47:22Z"
+    "updated": "2026-12-13T16:01:13Z"
   },
   {
     "name": "nidhi-patel-portfolio",
