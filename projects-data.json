@@ -175,6 +175,19 @@
     "updated": "2026-12-13T14:36:01Z"
   },
   {
+    "name": "shelfmark",
+    "url": "https://github.com/bhav1212/shelfmark",
+    "description": "Read book spines locally, review your owned shelf and print an explainable next-read bookmark.",
+    "topics": [
+      "education",
+      "portfolio",
+      "status-alpha"
+    ],
+    "language": "TypeScript",
+    "stars": 0,
+    "updated": "2026-12-13T17:20:15Z"
+  },
+  {
     "name": "sidequest-2027",
     "url": "https://github.com/bhav1212/sidequest-2027",
     "description": "Compose an editable year of personal sidequests, then print a wall poster or export private calendar events.",
