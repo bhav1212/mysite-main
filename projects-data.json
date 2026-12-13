@@ -107,6 +107,19 @@
     "updated": "2026-12-13T14:55:26Z"
   },
   {
+    "name": "lost-and-paired",
+    "url": "https://github.com/bhav1212/lost-and-paired",
+    "description": "Match lost reports to found items on a private workstation, with withheld verification details and encrypted backups.",
+    "topics": [
+      "data",
+      "portfolio",
+      "status-alpha"
+    ],
+    "language": "TypeScript",
+    "stars": 0,
+    "updated": "2026-12-13T17:31:06Z"
+  },
+  {
     "name": "map-from-memory",
     "url": "https://github.com/bhav1212/map-from-memory",
     "description": "Sketch a route from memory and compare its aligned shape with real street geometry or your own GeoJSON.",
