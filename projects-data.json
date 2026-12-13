@@ -1,0 +1,180 @@
+[
+  {
+    "name": "aiact-check",
+    "url": "https://github.com/bhav1212/aiact-check",
+    "description": "Screen AI project use cases against versioned EU AI Act questions and export a cited orientation checklist.",
+    "topics": [
+      "agents",
+      "portfolio",
+      "research",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-13T14:53:38Z"
+  },
+  {
+    "name": "amtsbrief",
+    "url": "https://github.com/bhav1212/amtsbrief",
+    "description": "Read German official letters locally, review deadlines against source wording, and prepare a formal reply.",
+    "topics": [
+      "germany",
+      "portfolio",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-13T14:42:26Z"
+  },
+  {
+    "name": "csv-doctor",
+    "url": "https://github.com/bhav1212/csv-doctor",
+    "description": "Profile CSV and Excel data, review quality findings and export a reproducible pandas cleaning script.",
+    "topics": [
+      "data",
+      "education",
+      "portfolio",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-13T14:44:28Z"
+  },
+  {
+    "name": "harmonic-crate",
+    "url": "https://github.com/bhav1212/harmonic-crate",
+    "description": "Analyze local audio for tempo, Camelot key and energy, then export a scored DJ set without uploading music.",
+    "topics": [
+      "music",
+      "portfolio",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-13T15:40:53Z"
+  },
+  {
+    "name": "hauskauf-copilot",
+    "url": "https://github.com/bhav1212/hauskauf-copilot",
+    "description": "Compare German home-buying costs, financing scenarios and MaBV milestones while keeping property documents local.",
+    "topics": [
+      "germany",
+      "portfolio",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-13T14:57:15Z"
+  },
+  {
+    "name": "lecture2lab",
+    "url": "https://github.com/bhav1212/lecture2lab",
+    "description": "Generate offline-ready data science lab notebooks with graded exercises, separate solutions and a quiz.",
+    "topics": [
+      "education",
+      "portfolio",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-13T14:55:26Z"
+  },
+  {
+    "name": "mcp-germany",
+    "url": "https://github.com/bhav1212/mcp-germany",
+    "description": "Read-only MCP tools for German weather, holidays, transport and statistics with clear source attribution.",
+    "topics": [
+      "agents",
+      "germany",
+      "portfolio",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-13T14:47:22Z"
+  },
+  {
+    "name": "nidhi-patel-portfolio",
+    "url": "https://github.com/bhav1212/nidhi-patel-portfolio",
+    "description": "Bilingual (EN/DE) portfolio for Nidhi Patel, AI Engineer and Data Scientist — Astro static site on GitHub Pages.",
+    "topics": [
+      "astro",
+      "bilingual",
+      "data-science",
+      "databricks",
+      "llm",
+      "machine-learning",
+      "portfolio",
+      "rag",
+      "static-site"
+    ],
+    "language": "TypeScript",
+    "stars": 0,
+    "updated": "2026-11-21T23:55:23Z"
+  },
+  {
+    "name": "paper-a-day",
+    "url": "https://github.com/bhav1212/paper-a-day",
+    "description": "Build evidence-linked paper notes, BibTeX and reading-challenge drafts from a PDF, arXiv identifier or DOI.",
+    "topics": [
+      "portfolio",
+      "research",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-13T14:39:34Z"
+  },
+  {
+    "name": "sahayak",
+    "url": "https://github.com/bhav1212/sahayak",
+    "description": "A local-first personal assistant with Markdown memory and an approval queue for calendar, mail and search.",
+    "topics": [
+      "agents",
+      "portfolio",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-13T14:36:01Z"
+  },
+  {
+    "name": "signal-scout",
+    "url": "https://github.com/bhav1212/signal-scout",
+    "description": "Compare adjacent weeks of public research metadata and produce linked horizon-scanning briefs.",
+    "topics": [
+      "portfolio",
+      "research",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-13T14:51:38Z"
+  },
+  {
+    "name": "steuerbox",
+    "url": "https://github.com/bhav1212/steuerbox",
+    "description": "Prepare German annual receipt workpapers locally with OCR, reviewed categories and exportable totals.",
+    "topics": [
+      "germany",
+      "portfolio",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-13T14:49:36Z"
+  },
+  {
+    "name": "tripsync",
+    "url": "https://github.com/bhav1212/tripsync",
+    "description": "Collect group preferences and build a constrained itinerary with overnight bases, cost splits and calendar exports.",
+    "topics": [
+      "portfolio",
+      "status-alpha",
+      "travel"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-13T15:44:24Z"
+  }
+]
