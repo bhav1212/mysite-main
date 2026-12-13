@@ -94,25 +94,6 @@
     "updated": "2026-12-13T16:01:13Z"
   },
   {
-    "name": "nidhi-patel-portfolio",
-    "url": "https://github.com/bhav1212/nidhi-patel-portfolio",
-    "description": "Bilingual (EN/DE) portfolio for Nidhi Patel, AI Engineer and Data Scientist — Astro static site on GitHub Pages.",
-    "topics": [
-      "astro",
-      "bilingual",
-      "data-science",
-      "databricks",
-      "llm",
-      "machine-learning",
-      "portfolio",
-      "rag",
-      "static-site"
-    ],
-    "language": "TypeScript",
-    "stars": 0,
-    "updated": "2026-11-21T23:55:23Z"
-  },
-  {
     "name": "paper-a-day",
     "url": "https://github.com/bhav1212/paper-a-day",
     "description": "Build evidence-linked paper notes, BibTeX and reading-challenge drafts from a PDF, arXiv identifier or DOI.",
