@@ -278,5 +278,19 @@
     "language": "Python",
     "stars": 0,
     "updated": "2026-12-13T15:44:24Z"
+  },
+  {
+    "name": "wattbench",
+    "url": "https://github.com/bhav1212/wattbench",
+    "description": "Benchmark local classifiers and Ollama models for quality and latency, with CPU package energy only when measured.",
+    "topics": [
+      "data",
+      "portfolio",
+      "research",
+      "status-alpha"
+    ],
+    "language": "TypeScript",
+    "stars": 0,
+    "updated": "2026-12-13T17:35:13Z"
   }
 ]
