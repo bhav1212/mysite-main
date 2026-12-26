@@ -150,6 +150,21 @@
     "updated": "2026-12-13T14:57:15Z"
   },
   {
+    "name": "if-it-closes",
+    "url": "https://github.com/bhav1212/if-it-closes",
+    "description": "Which German hospitals would leave people more than 30 minutes from help if they closed?",
+    "topics": [
+      "data",
+      "germany",
+      "portfolio",
+      "research",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-26T17:32:40Z"
+  },
+  {
     "name": "lecture2lab",
     "url": "https://github.com/bhav1212/lecture2lab",
     "description": "Generate offline-ready data science lab notebooks with graded exercises, separate solutions and a quiz.",
