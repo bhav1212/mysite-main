@@ -148,19 +148,6 @@
     "updated": "2026-12-13T16:01:13Z"
   },
   {
-    "name": "paper-a-day",
-    "url": "https://github.com/bhav1212/paper-a-day",
-    "description": "Build evidence-linked paper notes, BibTeX and reading-challenge drafts from a PDF, arXiv identifier or DOI.",
-    "topics": [
-      "portfolio",
-      "research",
-      "status-alpha"
-    ],
-    "language": "Python",
-    "stars": 0,
-    "updated": "2026-12-13T16:32:26Z"
-  },
-  {
     "name": "pocket-foley",
     "url": "https://github.com/bhav1212/pocket-foley",
     "description": "Turn original recordings into a playable found-sound kit, sequence a beat and export real WAV files.",
