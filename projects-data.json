@@ -27,6 +27,20 @@
     "updated": "2026-12-13T14:42:26Z"
   },
   {
+    "name": "called-it",
+    "url": "https://github.com/bhav1212/called-it",
+    "description": "Would simple research signals have spotted the computing topics that took off? A backtest on 20 years of papers.",
+    "topics": [
+      "data",
+      "portfolio",
+      "research",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-26T14:06:10Z"
+  },
+  {
     "name": "captiongap",
     "url": "https://github.com/bhav1212/captiongap",
     "description": "Review local lecture video and captions for missing visual context and export a human-authored timed description track.",
