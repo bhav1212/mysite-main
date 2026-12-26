@@ -54,6 +54,34 @@
     "updated": "2026-12-13T14:44:28Z"
   },
   {
+    "name": "eval-referee",
+    "url": "https://github.com/bhav1212/eval-referee",
+    "description": "",
+    "topics": [
+      "data",
+      "portfolio",
+      "research",
+      "status-alpha"
+    ],
+    "language": "JavaScript",
+    "stars": 0,
+    "updated": "2026-12-26T13:12:51Z"
+  },
+  {
+    "name": "everywhichway",
+    "url": "https://github.com/bhav1212/everywhichway",
+    "description": "",
+    "topics": [
+      "agents",
+      "portfolio",
+      "research",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-26T13:12:48Z"
+  },
+  {
     "name": "forkcast",
     "url": "https://github.com/bhav1212/forkcast",
     "description": "Compare two fitted forecasts and find observed scenarios where model choice changes the prediction.",

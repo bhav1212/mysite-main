@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eval Referee: has one model really beaten the other?</title>
+<link rel="canonical" href="https://bhaveshjain.com/eval-referee">
+<link rel="icon" href="https://bhaveshjain.com/favicon.svg">
+<meta name="description" content="Compare two identical models and keep checking: the usual test names a winner almost half the time. Eval Referee doesn't.">
+<style>
+:root{--ink:#1c1a27;--dim:#5f5b70;--bg:#f2f1f6;--card:#fff;--line:#d3d0de;--red:#cf2338;--blue:#2c5fc9;--band:#c9d8f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Avenir Next","Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+main{max-width:980px;margin:auto;padding:clamp(28px,6vw,72px) 20px 64px}
+h1{font-size:clamp(2.1rem,7vw,4rem);line-height:1.02;letter-spacing:-.035em;margin:0 0 18px;max-width:14ch}
+h2{font-size:1.5rem;letter-spacing:-.015em;line-height:1.2;margin:64px 0 10px}
+p{max-width:62ch;margin:0 0 16px}.dim{color:var(--dim)}
+a{color:inherit;text-underline-offset:3px}
+code,pre,textarea{font:.84em/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--ink);color:#eeedf5;padding:18px;border-radius:6px;overflow:auto}
+button,select{font:600 .95rem/1 inherit;font-family:inherit;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+button.go{background:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,56px);margin:32px 0 24px}
+.race h3{margin:0;font-size:1.05rem;line-height:1.3}
+.score{font-size:clamp(2.6rem,9vw,4.6rem);line-height:1.1;letter-spacing:-.04em;font-weight:700;font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin-top:14px}
+.cards i{aspect-ratio:2/3;border-radius:2px;background:#dedbe8}
+.cards i.on{background:var(--red)}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.bar label{flex:1 1 260px;display:grid;gap:4px;font-size:.95rem}
+input[type=range]{width:100%;height:28px;accent-color:var(--ink)}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:clamp(16px,3vw,28px);margin-top:20px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.pick button{font-size:.88rem;padding:0 14px;border-color:var(--line)}
+.pick button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#verdict{font-size:clamp(1.5rem,4vw,2.1rem);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:4px 0 8px}
+#plot{position:relative;margin:18px 0 6px}#plot svg{display:block;width:100%;height:auto;touch-action:pan-y}
+#plot text{font-size:12px;fill:var(--dim)}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:#fff;font-size:.8rem;line-height:1.4;padding:6px 10px;border-radius:4px;white-space:nowrap;display:none}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;height:170px;border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:12px;background:var(--bg);color:var(--ink);font-size:16px}
+.set{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}.set label{font-size:.9rem;display:grid;gap:4px}
+.set input{font:inherit;font-size:16px;width:130px;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+@media(max-width:640px){.race{gap:18px}.cards{grid-template-columns:repeat(10,1fr);gap:3px}.cards i{aspect-ratio:1}.race h3{min-height:2.6em}}
+</style>
+</head>
+<body>
+<main>
+<h1>Two identical models. One “wins”.</h1>
+<p>Below, 200 teams each compare two models that are <strong>exactly as good as each other</strong>. Every team checks the result after each test question and stops when it looks significant. A red card is a team that announced a winner.</p>
+<div class="race">
+<section><h3>The usual 5% test</h3><div class="score" id="s0">0%</div><div class="cards" id="c0" aria-hidden="true"></div></section>
+<section><h3>Eval Referee</h3><div class="score" id="s1">0%</div><div class="cards" id="c1" aria-hidden="true"></div></section>
+</div>
+<div class="bar"><button class="go" id="again" type="button">Run it again</button>
+<label><span>After <b id="n">0</b> questions</span><input id="slide" type="range" min="0" max="2000" step="10" value="0" aria-label="Questions asked"></label></div>
+<p class="dim" style="margin-top:20px">Over 4,000 simulated comparisons, the usual test named a false winner in <strong>47%</strong> of them by question 2,000. Eval Referee did in <strong>4%</strong>, and it's built to stay under 5% however long you watch.</p>
+
+<h2>Bring your own results</h2>
+<p>Try an example or paste your own scores. Everything runs in this page and nothing is uploaded.</p>
+<section class="tool">
+<div class="pick" id="pick"></div>
+<div aria-live="polite"><div id="verdict"></div><div id="why"></div></div>
+<div id="plot"></div>
+<details id="own"><summary>Paste scores or change the settings</summary>
+<textarea id="csv" aria-label="Results as CSV" spellcheck="false"></textarea>
+<div class="set">
+<label>Difference too small to matter, in points<input id="margin" type="number" min="0" max="50" step="0.5" value="0"></label>
+<label>Share people check, in % (blank: work it out)<input id="rate" type="number" min="1" max="100" step="1"></label>
+<button class="go" id="judge" type="button">Judge these results</button></div>
+<p class="dim">Use one row per question with columns <code>a</code> and <code>b</code>, scored from 0 to 1. Fill in <code>human_a</code> and <code>human_b</code> for a random share of rows that people also scored.</p>
+</details>
+</section>
+
+<h2>When an AI does the scoring</h2>
+<p>An automatic judge can favour one model, and more questions only make it more sure of the wrong answer. Have people check a random share of the answers and Eval Referee uses them to correct the judge. The “biased judge” example shows the difference.</p>
+<p>The correction isn't free: with one answer in five checked, a decision takes several times as many questions as it would with a perfect judge.</p>
+
+<h2>Run it where your evals run</h2>
+<pre>git clone https://github.com/bhav1212/eval-referee
+node eval-referee/src/cli.js results.csv --margin 0.02</pre>
+<p>It exits with 0 when the comparison is decided and 2 when it's too early to call.</p>
+<p class="dim">The method is the betting confidence sequence of <a href="https://arxiv.org/abs/2010.09686">Waudby-Smith and Ramdas</a>. It assumes questions arrive in random order and are independent of each other. The race and all example files are simulated.</p>
+<p><a href="https://github.com/bhav1212/eval-referee">Code and documentation</a> · <a href="https://bhaveshjain.com/projects">More projects by Bhavesh Jain</a> · <a href="https://bhaveshjain.com/impressum">Impressum</a> · <a href="https://bhaveshjain.com/datenschutz">Privacy</a></p>
+</main>
+<script type="module">
+/**
+ * Compare two models on the same questions, with a result that stays valid however often you look.
+ *
+ * Every question gives one number z, the difference B - A on a 0..1 score. If only some answers
+ * were also scored by people, z corrects the automatic judge without bias:
+ *
+ *     z = judge + (audited / auditRate) * (human - judge)
+ *
+ * z is bounded, so we can bet against each possible true difference m. If m is right, the bets are
+ * fair and the money rarely grows; a value m is ruled out once its bettor has turned 1 into 1/alpha.
+ * By Ville's inequality the true value is ever ruled out with probability at most alpha, at every
+ * sample size at once. This is the hedged capital method of Waudby-Smith and Ramdas (2024).
+ */
+
+const LARGEST_BET = 0.5;
+
+/** One side-aware bettor against a claimed mean `m` for values in 0..1. */
+class Bettor {
+  constructor(m) {
+    this.m = m;
+    this.up = 0;
+    this.down = 0;
+    this.best = 0;
+  }
+  see(y, bet) {
+    this.up += Math.log1p(Math.min(bet, LARGEST_BET / this.m) * (y - this.m));
+    this.down += Math.log1p(-Math.min(bet, LARGEST_BET / (1 - this.m)) * (y - this.m));
+    // Half the money on each side: log((e^up + e^down) / 2), computed safely.
+    const high = Math.max(this.up, this.down);
+    this.best = Math.max(this.best, high + Math.log1p(Math.exp(-Math.abs(this.up - this.down))) - Math.LN2);
+  }
+}
+
+/** Chooses bet sizes from past values only, which is what keeps the bets fair. */
+class Stakes {
+  constructor(alpha) {
+    this.budget = 2 * Math.log(2 / alpha);
+    this.count = 0;
+    this.sum = 0.5;
+    this.squares = 0.25;
+  }
+  next() {
+    const t = this.count + 1;
+    const variance = this.squares / t;
+    return Math.sqrt(this.budget / (variance * t * Math.log(1 + t)));
+  }
+  see(y) {
+    this.count++;
+    this.sum += y;
+    this.squares += (y - this.sum / (this.count + 1)) ** 2;
+  }
+}
+
+function spread(auditRate = 1) {
+  if (!(auditRate > 0 && auditRate <= 1)) throw new RangeError('The audit rate must be above 0 and at most 1');
+  return 2 / auditRate - 1;
+}
+
+/** Follows the range of differences that are still possible as results arrive. */
+class Referee {
+  constructor({ alpha = 0.05, margin = 0, auditRate = 1, points = 801 } = {}) {
+    if (!(alpha > 0 && alpha < 1)) throw new RangeError('alpha must be between 0 and 1');
+    if (!(margin >= 0 && margin < 1)) throw new RangeError('The margin must be at least 0 and below 1');
+    this.alpha = alpha;
+    this.margin = margin;
+    this.reach = spread(auditRate);
+    this.stakes = new Stakes(alpha);
+    // The true difference lies in -1..1 even when single corrected values do not.
+    this.values = Array.from({ length: points }, (_, i) => (2 * i) / (points - 1) - 1);
+    this.bettors = this.values.map(v => new Bettor(Math.min(1 - 1e-9, Math.max(1e-9, (v / this.reach + 1) / 2))));
+    this.first = 0;
+    this.last = points - 1;
+    this.count = 0;
+    this.total = 0;
+    this.limit = Math.log(1 / alpha);
+  }
+
+  see(z) {
+    if (!Number.isFinite(z) || Math.abs(z) > this.reach + 1e-9) throw new RangeError(`Difference ${z} is outside the possible range`);
+    const y = (z / this.reach + 1) / 2;
+    const bet = this.stakes.next();
+    for (let i = this.first; i <= this.last; i++) this.bettors[i].see(y, bet);
+    this.stakes.see(y);
+    this.count++;
+    this.total += z;
+    while (this.first < this.last && this.bettors[this.first].best >= this.limit) this.first++;
+    while (this.last > this.first && this.bettors[this.last].best >= this.limit) this.last--;
+    return this;
+  }
+
+  /** The range is widened by one grid step on each side so rounding never overstates it. */
+  get low() { return this.values[Math.max(0, this.first - 1)]; }
+  get high() { return this.values[Math.min(this.values.length - 1, this.last + 1)]; }
+  get estimate() { return this.count ? this.total / this.count : 0; }
+
+  get call() {
+    if (this.low > 0) return 'B';
+    if (this.high < 0) return 'A';
+    if (this.margin && this.low >= -this.margin && this.high <= this.margin) return 'same';
+    return 'undecided';
+  }
+}
+
+/** Only asks "is there any difference?", which is much faster than following the whole range. */
+class QuickReferee {
+  constructor({ alpha = 0.05, auditRate = 1 } = {}) {
+    this.reach = spread(auditRate);
+    this.stakes = new Stakes(alpha);
+    this.bettor = new Bettor(0.5);
+    this.limit = Math.log(1 / alpha);
+  }
+  see(z) {
+    const y = (z / this.reach + 1) / 2;
+    this.bettor.see(y, this.stakes.next());
+    this.stakes.see(y);
+    return this.bettor.best >= this.limit;
+  }
+}
+
+/** The usual paired test at 5%, repeated after every question. Here only to show what goes wrong. */
+class UsualTest {
+  constructor(minimum = 30) {
+    this.minimum = minimum;
+    this.count = this.mean = this.squares = 0;
+  }
+  see(z) {
+    this.count++;
+    const step = z - this.mean;
+    this.mean += step / this.count;
+    this.squares += step * (z - this.mean);
+    if (this.count < this.minimum || !this.squares) return false;
+    return Math.abs(this.mean) / Math.sqrt(this.squares / (this.count - 1) / this.count) > 1.959964;
+  }
+}
+
+/** A small seeded generator, so estimates and studies can be repeated exactly. */
+function random(seed = 1) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function differences(rows, auditRate) {
+  const audited = rows.filter(r => r.humanA != null).length;
+  if (!audited) return { z: rows.map(r => r.b - r.a), auditRate: 1, audited };
+  const rate = auditRate ?? audited / rows.length;
+  spread(rate);
+  if (rate === 1 && audited < rows.length) throw new Error('An audit rate of 1 needs a human score in every row');
+  const z = rows.map(r => {
+    const judge = r.b - r.a;
+    return r.humanA == null ? judge : judge + (r.humanB - r.humanA - judge) / rate;
+  });
+  return { z, auditRate: rate, audited };
+}
+
+/** Judge a whole set of results. Rows are `{a, b, humanA?, humanB?}` with scores from 0 to 1. */
+function judge(rows, { alpha = 0.05, margin = 0, auditRate, forecast = true } = {}) {
+  if (!rows.length) throw new Error('There are no results to judge');
+  const data = differences(rows, auditRate);
+  const referee = new Referee({ alpha, margin, auditRate: data.auditRate });
+  const path = data.z.map((z, i) => {
+    referee.see(z);
+    return { n: i + 1, low: referee.low, high: referee.high, estimate: referee.estimate };
+  });
+  const mean = f => rows.reduce((sum, r) => sum + f(r), 0) / rows.length;
+  return {
+    call: referee.call,
+    n: rows.length,
+    estimate: referee.estimate,
+    low: referee.low,
+    high: referee.high,
+    judgeOnly: mean(r => r.b - r.a),
+    audited: data.audited,
+    auditRate: data.auditRate,
+    decidedAt: decidedAt(path, margin),
+    more: forecast && referee.call === 'undecided' ? questionsNeeded(data.z, { alpha, margin, auditRate: data.auditRate }) : null,
+    path,
+  };
+}
+
+function decidedAt(path, margin) {
+  const point = path.find(p => p.low > 0 || p.high < 0 || (margin && p.low >= -margin && p.high <= margin));
+  return point?.n ?? null;
+}
+
+/**
+ * Roughly how many more questions until a decision, if new ones look like the ones so far?
+ * Continues the experiment several times with resampled results and takes the middle answer.
+ */
+function questionsNeeded(z, { alpha = 0.05, margin = 0, auditRate = 1, runs = 15, limit = 20_000, seed = 7 } = {}) {
+  if (z.length < 20) return null;
+  const pick = random(seed);
+  const needed = [];
+  for (let run = 0; run < runs; run++) {
+    const referee = new Referee({ alpha, margin, auditRate, points: 201 });
+    for (const value of z) referee.see(value);
+    let extra = 0;
+    while (extra < limit && referee.call === 'undecided') {
+      referee.see(z[Math.floor(pick() * z.length)]);
+      extra++;
+    }
+    needed.push(referee.call === 'undecided' ? Infinity : extra);
+  }
+  needed.sort((a, b) => a - b);
+  return needed[needed.length >> 1];
+}
+
+/** Reads CSV with columns a and b, and optionally human_a and human_b (blank where not audited). */
+function parse(text) {
+  const lines = text.trim().split(/\r?\n/).filter(line => line.trim());
+  if (lines.length < 2) throw new Error('Add a header line and at least one row of results');
+  const separator = lines[0].includes('\t') ? '\t' : lines[0].includes(';') ? ';' : ',';
+  const cells = line => line.split(separator).map(c => c.trim().replace(/^"(.*)"$/, '$1'));
+  const header = cells(lines[0]).map(h => h.toLowerCase());
+  const at = Object.fromEntries(['a', 'b', 'human_a', 'human_b'].map(name => [name, header.indexOf(name)]));
+  if (at.a < 0 || at.b < 0) throw new Error('The header line needs columns named a and b');
+  if ((at.human_a < 0) !== (at.human_b < 0)) throw new Error('Human scores need both human_a and human_b');
+  return lines.slice(1).map((line, i) => {
+    const row = cells(line);
+    if (row.length !== header.length) throw new Error(`Line ${i + 2}: expected ${header.length} columns, found ${row.length}`);
+    const score = name => {
+      const value = row[at[name]];
+      if (at[name] < 0 || value === '') return null;
+      const number = Number(value);
+      if (!(number >= 0 && number <= 1)) throw new Error(`Line ${i + 2}: ${name} must be a score from 0 to 1, not "${value}"`);
+      return number;
+    };
+    const result = { a: score('a'), b: score('b'), humanA: score('human_a'), humanB: score('human_b') };
+    if (result.a === null || result.b === null) throw new Error(`Line ${i + 2}: both a and b need a score`);
+    if ((result.humanA === null) !== (result.humanB === null)) throw new Error(`Line ${i + 2}: a person must score both answers or neither`);
+    return result;
+  });
+}
+
+const points = x => `${x > 0 ? '+' : ''}${(100 * x).toFixed(1)}`;
+
+/** The result in plain sentences. */
+function explain(result, { alpha = 0.05, margin = 0 } = {}) {
+  const headline = {
+    A: 'A is better.',
+    B: 'B is better.',
+    same: `No difference that matters (within ${(100 * margin).toFixed(1)} points).`,
+    undecided: 'Too early to call.',
+  }[result.call];
+  const lines = [
+    headline,
+    `B minus A is ${points(result.estimate)} points, and anywhere from ${points(result.low)} to ${points(result.high)} is still possible (${100 * (1 - alpha)}% sure, after ${result.n} questions).`,
+  ];
+  if (result.audited) {
+    lines.push(`People checked ${result.audited} of them. The automatic judge alone would have said ${points(result.judgeOnly)}.`);
+  }
+  if (result.call === 'undecided' && result.more !== null) {
+    lines.push(Number.isFinite(result.more)
+      ? `If new questions look like these, expect to need about ${result.more} more.`
+      : 'If new questions look like these, even 20,000 more would probably not settle it.');
+  }
+  return lines;
+}
+
+const EXAMPLES=[{"label":"Clear win","csv":"id,a,b\nq1,1,1\nq2,0,1\nq3,1,1\nq4,0,1\nq5,0,1\nq6,1,0\nq7,1,1\nq8,1,1\nq9,0,1\nq10,0,1\nq11,0,1\nq12,0,1\nq13,1,1\nq14,1,0\nq15,1,1\nq16,1,1\nq17,1,1\nq18,0,1\nq19,0,0\nq20,0,1\nq21,0,0\nq22,1,0\nq23,0,1\nq24,1,1\nq25,1,1\nq26,0,1\nq27,1,1\nq28,1,1\nq29,1,1\nq30,0,1\nq31,1,1\nq32,1,1\nq33,0,1\nq34,1,0\nq35,1,0\nq36,0,0\nq37,0,1\nq38,1,0\nq39,1,1\nq40,1,1\nq41,0,0\nq42,1,1\nq43,0,0\nq44,0,0\nq45,0,1\nq46,1,0\nq47,0,0\nq48,0,1\nq49,1,1\nq50,1,1\nq51,1,1\nq52,1,1\nq53,0,1\nq54,1,1\nq55,0,1\nq56,1,1\nq57,1,1\nq58,1,1\nq59,0,1\nq60,1,1\nq61,1,1\nq62,1,1\nq63,1,1\nq64,1,1\nq65,1,1\nq66,1,1\nq67,1,0\nq68,0,0\nq69,1,0\nq70,1,1\nq71,1,1\nq72,1,1\nq73,1,1\nq74,1,1\nq75,0,1\nq76,1,1\nq77,0,1\nq78,0,1\nq79,1,1\nq80,1,1\nq81,1,1\nq82,1,1\nq83,0,1\nq84,1,1\nq85,0,1\nq86,1,1\nq87,1,0\nq88,0,0\nq89,1,1\nq90,1,1\nq91,1,0\nq92,1,1\nq93,1,1\nq94,1,1\nq95,0,1\nq96,0,1\nq97,0,1\nq98,1,0\nq99,0,0\nq100,1,1\nq101,1,1\nq102,1,1\nq103,1,1\nq104,0,0\nq105,1,1\nq106,0,1\nq107,1,1\nq108,0,0\nq109,0,1\nq110,0,1\nq111,1,0\nq112,0,1\nq113,1,1\nq114,1,1\nq115,1,1\nq116,1,1\nq117,1,1\nq118,1,0\nq119,1,1\nq120,0,1\nq121,0,1\nq122,1,1\nq123,1,1\nq124,1,1\nq125,0,0\nq126,1,0\nq127,0,1\nq128,0,1\nq129,1,0\nq130,1,1\nq131,0,1\nq132,1,0\nq133,1,1\nq134,0,1\nq135,1,1\nq136,0,1\nq137,1,1\nq138,0,0\nq139,0,1\nq140,0,1\nq141,1,1\nq142,0,1\nq143,0,1\nq144,0,1\nq145,0,1\nq146,0,1\nq147,1,1\nq148,1,1\nq149,1,1\nq150,0,1\nq151,0,1\nq152,1,0\nq153,1,1\nq154,1,1\nq155,0,1\nq156,1,1\nq157,0,1\nq158,0,1\nq159,1,1\nq160,1,1\nq161,1,1\nq162,1,1\nq163,1,1\nq164,1,1\nq165,1,1\nq166,1,1\nq167,0,1\nq168,1,1\nq169,0,0\nq170,1,1\nq171,1,1\nq172,0,0\nq173,1,0\nq174,0,1\nq175,1,1\nq176,1,1\nq177,1,0\nq178,0,1\nq179,1,1\nq180,1,1\nq181,1,1\nq182,1,0\nq183,1,1\nq184,0,1\nq185,1,1\nq186,1,0\nq187,0,1\nq188,1,1\nq189,1,1\nq190,0,1\nq191,1,0\nq192,0,1\nq193,1,1\nq194,1,1\nq195,1,1\nq196,1,1\nq197,0,1\nq198,1,1\nq199,1,0\nq200,1,1\nq201,0,1\nq202,1,1\nq203,0,1\nq204,1,1\nq205,1,0\nq206,1,1\nq207,1,1\nq208,1,0\nq209,1,0\nq210,1,1\nq211,0,1\nq212,1,1\nq213,1,1\nq214,0,1\nq215,0,0\nq216,0,1\nq217,0,1\nq218,0,1\nq219,1,0\nq220,0,1\nq221,0,1\nq222,1,1\nq223,1,1\nq224,1,1\nq225,1,1\nq226,1,1\nq227,0,1\nq228,0,1\nq229,1,1\nq230,1,0\nq231,1,1\nq232,1,1\nq233,0,0\nq234,1,0\nq235,0,1\nq236,0,0\nq237,1,1\nq238,1,1\nq239,1,1\nq240,1,1\nq241,1,1\nq242,1,1\nq243,1,1\nq244,0,1\nq245,0,0\nq246,1,1\nq247,1,1\nq248,0,1\nq249,0,0\nq250,0,0\nq251,0,1\nq252,1,1\nq253,1,1\nq254,1,0\nq255,1,1\nq256,0,1\nq257,0,0\nq258,0,1\nq259,1,1\nq260,1,1\nq261,1,1\nq262,1,1\nq263,0,0\nq264,0,1\nq265,0,0\nq266,1,1\nq267,1,1\nq268,1,1\nq269,0,1\nq270,1,1\nq271,1,1\nq272,0,1\nq273,1,1\nq274,1,1\nq275,1,1\nq276,1,1\nq277,0,1\nq278,0,1\nq279,1,1\nq280,1,1\nq281,0,1\nq282,0,1\nq283,1,1\nq284,0,1\nq285,1,1\nq286,1,1\nq287,1,1\nq288,1,1\nq289,1,1\nq290,1,1\nq291,0,1\nq292,1,1\nq293,1,0\nq294,0,0\nq295,0,1\nq296,0,1\nq297,0,1\nq298,0,1\nq299,1,1\nq300,0,1\nq301,0,1\nq302,1,0\nq303,0,1\nq304,1,0\nq305,1,1\nq306,1,0\nq307,1,1\nq308,1,1\nq309,0,1\nq310,0,1\nq311,1,1\nq312,0,1\nq313,1,1\nq314,1,0\nq315,1,1\nq316,0,0\nq317,1,1\nq318,1,1\nq319,0,1\nq320,0,1\nq321,1,0\nq322,0,1\nq323,1,1\nq324,1,1\nq325,1,1\nq326,1,1\nq327,1,0\nq328,0,1\nq329,1,1\nq330,0,1\nq331,0,0\nq332,0,1\nq333,1,0\nq334,0,0\nq335,1,0\nq336,0,0\nq337,1,1\nq338,0,1\nq339,0,1\nq340,0,1\nq341,0,0\nq342,1,1\nq343,1,1\nq344,1,1\nq345,1,1\nq346,1,1\nq347,0,0\nq348,1,1\nq349,1,0\nq350,0,1\nq351,0,1\nq352,0,1\nq353,1,1\nq354,1,1\nq355,1,1\nq356,0,1\nq357,1,0\nq358,0,1\nq359,1,1\nq360,0,1\nq361,1,1\nq362,0,1\nq363,1,0\nq364,1,1\nq365,1,1\nq366,0,1\nq367,0,1\nq368,1,1\nq369,1,1\nq370,1,0\nq371,1,1\nq372,1,1\nq373,0,1\nq374,1,0\nq375,1,0\nq376,1,1\nq377,1,0\nq378,1,0\nq379,1,1\nq380,1,1\nq381,0,1\nq382,0,1\nq383,0,1\nq384,1,1\nq385,0,1\nq386,1,1\nq387,0,1\nq388,0,0\nq389,1,1\nq390,0,0\nq391,1,1\nq392,0,1\nq393,1,1\nq394,1,1\nq395,1,1\nq396,1,1\nq397,0,0\nq398,1,1\nq399,0,1\nq400,0,1\n"},{"label":"Too early","csv":"id,a,b\nq1,1,1\nq2,1,1\nq3,1,1\nq4,0,0\nq5,1,1\nq6,0,1\nq7,1,1\nq8,0,1\nq9,1,1\nq10,1,1\nq11,1,1\nq12,1,1\nq13,0,0\nq14,1,1\nq15,1,1\nq16,1,1\nq17,1,0\nq18,1,0\nq19,1,0\nq20,0,1\nq21,0,1\nq22,1,1\nq23,1,1\nq24,1,1\nq25,1,1\nq26,1,1\nq27,1,1\nq28,1,1\nq29,1,0\nq30,1,1\nq31,1,1\nq32,1,0\nq33,0,0\nq34,0,0\nq35,1,1\nq36,1,1\nq37,1,1\nq38,0,1\nq39,1,1\nq40,1,1\nq41,1,1\nq42,1,0\nq43,1,1\nq44,0,0\nq45,1,1\nq46,0,0\nq47,0,1\nq48,1,1\nq49,1,0\nq50,1,0\nq51,1,1\nq52,0,1\nq53,0,1\nq54,0,1\nq55,1,1\nq56,0,0\nq57,1,1\nq58,0,1\nq59,1,1\nq60,0,1\nq61,1,1\nq62,1,1\nq63,1,1\nq64,0,1\nq65,0,1\nq66,0,1\nq67,1,1\nq68,0,1\nq69,0,0\nq70,1,1\nq71,0,0\nq72,1,1\nq73,1,1\nq74,0,1\nq75,1,0\nq76,0,0\nq77,1,1\nq78,1,1\nq79,0,1\nq80,0,0\nq81,1,1\nq82,0,1\nq83,0,1\nq84,1,1\nq85,1,1\nq86,1,1\nq87,0,1\nq88,1,0\nq89,0,1\nq90,0,1\nq91,1,1\nq92,0,0\nq93,1,0\nq94,1,1\nq95,1,1\nq96,1,1\nq97,1,1\nq98,1,0\nq99,1,1\nq100,1,1\nq101,1,1\nq102,1,1\nq103,1,1\nq104,0,1\nq105,1,1\nq106,0,1\nq107,1,1\nq108,0,1\nq109,1,1\nq110,1,1\nq111,1,1\nq112,0,0\nq113,0,0\nq114,1,1\nq115,0,1\nq116,0,0\nq117,1,0\nq118,1,0\nq119,0,1\nq120,0,0\n"},{"label":"Biased judge","csv":"id,a,b,human_a,human_b\nq1,1,0,,\nq2,1,0,,\nq3,1,1,,\nq4,0,0,,\nq5,0,1,0,1\nq6,1,1,,\nq7,1,0,,\nq8,1,1,,\nq9,1,1,,\nq10,0,1,,\nq11,0,1,,\nq12,0,1,0,1\nq13,1,1,,\nq14,1,1,1,1\nq15,0,1,,\nq16,1,1,,\nq17,0,1,,\nq18,1,0,,\nq19,1,1,,\nq20,1,1,,\nq21,1,1,,\nq22,0,1,0,1\nq23,1,1,,\nq24,1,1,,\nq25,1,1,1,1\nq26,1,1,1,1\nq27,1,1,,\nq28,1,1,,\nq29,1,1,1,1\nq30,1,1,,\nq31,1,1,1,1\nq32,0,1,0,1\nq33,0,1,,\nq34,1,1,1,1\nq35,1,1,,\nq36,1,1,,\nq37,1,1,,\nq38,1,1,,\nq39,0,1,,\nq40,1,1,,\nq41,1,1,,\nq42,1,1,,\nq43,1,1,,\nq44,0,1,,\nq45,1,1,,\nq46,1,1,1,1\nq47,1,1,,\nq48,1,1,,\nq49,0,0,0,0\nq50,1,1,,\nq51,1,0,,\nq52,0,1,0,1\nq53,1,1,,\nq54,0,1,,\nq55,1,1,1,1\nq56,0,1,,\nq57,1,1,,\nq58,1,1,,\nq59,1,0,,\nq60,1,1,1,1\nq61,1,1,1,1\nq62,0,1,,\nq63,1,1,,\nq64,1,1,1,1\nq65,1,0,1,0\nq66,1,1,1,0\nq67,1,1,,\nq68,1,0,,\nq69,1,1,1,1\nq70,0,1,,\nq71,1,1,,\nq72,1,1,,\nq73,0,1,,\nq74,1,1,,\nq75,0,1,0,1\nq76,1,0,,\nq77,1,1,,\nq78,1,1,,\nq79,1,1,1,1\nq80,1,1,1,1\nq81,1,1,,\nq82,1,1,,\nq83,0,1,,\nq84,1,1,1,1\nq85,1,1,,\nq86,1,1,,\nq87,1,1,,\nq88,1,1,,\nq89,1,1,,\nq90,0,1,0,1\nq91,0,1,,\nq92,1,1,,\nq93,1,1,,\nq94,0,1,,\nq95,1,1,,\nq96,1,1,,\nq97,1,1,,\nq98,1,1,,\nq99,1,1,,\nq100,1,1,,\nq101,1,1,,\nq102,0,1,,\nq103,1,1,1,0\nq104,1,1,,\nq105,0,1,,\nq106,0,1,,\nq107,0,1,,\nq108,0,0,,\nq109,1,1,,\nq110,1,1,1,1\nq111,1,0,,\nq112,0,1,,\nq113,0,1,,\nq114,1,1,,\nq115,0,1,,\nq116,0,1,,\nq117,0,0,,\nq118,1,1,1,0\nq119,1,1,,\nq120,0,1,,\nq121,1,1,,\nq122,0,1,,\nq123,1,1,1,1\nq124,0,1,,\nq125,0,1,,\nq126,1,1,1,1\nq127,0,1,,\nq128,1,0,1,0\nq129,0,1,,\nq130,1,1,,\nq131,1,1,,\nq132,0,1,,\nq133,0,1,,\nq134,1,1,1,1\nq135,1,1,,\nq136,0,1,0,0\nq137,0,0,,\nq138,1,1,,\nq139,0,1,,\nq140,1,0,,\nq141,1,0,,\nq142,0,0,0,0\nq143,1,1,,\nq144,0,1,,\nq145,1,1,1,1\nq146,1,1,,\nq147,1,1,,\nq148,1,1,,\nq149,1,1,1,1\nq150,1,1,1,1\nq151,0,1,,\nq152,0,1,,\nq153,1,1,,\nq154,0,1,,\nq155,0,1,,\nq156,1,1,1,1\nq157,0,1,0,1\nq158,1,1,,\nq159,1,1,,\nq160,0,1,0,1\nq161,0,1,0,1\nq162,1,0,,\nq163,1,1,,\nq164,1,1,,\nq165,0,1,,\nq166,1,1,,\nq167,1,1,,\nq168,1,1,,\nq169,1,0,,\nq170,1,1,,\nq171,1,1,,\nq172,0,1,,\nq173,0,0,,\nq174,1,1,,\nq175,1,1,,\nq176,1,1,,\nq177,0,1,,\nq178,1,1,,\nq179,1,1,1,1\nq180,0,0,,\nq181,1,1,,\nq182,0,1,,\nq183,1,1,,\nq184,0,1,,\nq185,1,1,1,1\nq186,1,1,,\nq187,1,1,,\nq188,0,0,,\nq189,1,1,,\nq190,1,1,,\nq191,0,1,,\nq192,1,1,,\nq193,0,0,0,0\nq194,0,0,,\nq195,1,1,1,1\nq196,1,1,,\nq197,1,1,,\nq198,0,0,0,0\nq199,1,1,,\nq200,0,1,0,1\nq201,1,1,,\nq202,1,1,1,1\nq203,1,1,,\nq204,0,0,0,0\nq205,1,1,,\nq206,0,1,,\nq207,0,1,,\nq208,0,0,,\nq209,0,1,0,1\nq210,1,1,1,1\nq211,1,0,,\nq212,1,1,,\nq213,1,0,,\nq214,1,1,,\nq215,1,1,,\nq216,0,1,,\nq217,1,1,1,1\nq218,1,1,1,1\nq219,1,1,,\nq220,1,1,,\nq221,0,0,,\nq222,0,1,0,1\nq223,0,1,,\nq224,1,0,,\nq225,1,0,,\nq226,1,1,,\nq227,1,0,,\nq228,1,1,,\nq229,1,1,,\nq230,1,1,,\nq231,0,1,,\nq232,1,0,,\nq233,1,1,,\nq234,1,1,,\nq235,1,1,,\nq236,0,1,,\nq237,1,1,,\nq238,0,0,,\nq239,1,1,,\nq240,1,1,,\nq241,1,1,,\nq242,1,1,,\nq243,1,1,1,1\nq244,0,1,,\nq245,1,1,,\nq246,0,1,,\nq247,1,1,,\nq248,0,1,0,1\nq249,1,1,,\nq250,1,1,,\nq251,0,1,,\nq252,1,0,,\nq253,1,0,,\nq254,0,1,0,1\nq255,1,1,,\nq256,0,0,,\nq257,0,1,,\nq258,0,1,,\nq259,0,0,,\nq260,1,1,,\nq261,1,1,,\nq262,1,1,,\nq263,1,1,,\nq264,0,1,,\nq265,1,1,1,1\nq266,0,1,,\nq267,1,0,,\nq268,0,1,,\nq269,1,1,,\nq270,1,1,,\nq271,0,1,0,0\nq272,0,0,,\nq273,0,1,,\nq274,0,1,,\nq275,1,1,,\nq276,1,1,,\nq277,1,1,,\nq278,0,1,0,1\nq279,1,1,,\nq280,0,1,,\nq281,1,1,1,1\nq282,1,1,,\nq283,1,1,,\nq284,1,1,,\nq285,1,1,1,1\nq286,0,0,,\nq287,1,1,,\nq288,1,0,,\nq289,1,1,,\nq290,1,1,,\nq291,1,1,,\nq292,1,1,,\nq293,1,1,,\nq294,1,0,,\nq295,1,0,,\nq296,1,0,,\nq297,0,1,,\nq298,1,0,,\nq299,1,1,,\nq300,0,1,,\nq301,1,1,1,0\nq302,1,1,,\nq303,1,1,,\nq304,0,1,,\nq305,0,1,,\nq306,0,1,,\nq307,1,1,1,1\nq308,1,1,,\nq309,0,1,,\nq310,1,1,,\nq311,1,1,,\nq312,0,0,,\nq313,0,1,0,1\nq314,1,0,,\nq315,1,1,,\nq316,0,1,,\nq317,1,0,,\nq318,0,1,,\nq319,0,0,,\nq320,0,1,,\nq321,1,1,,\nq322,1,1,1,1\nq323,1,0,1,0\nq324,0,1,,\nq325,0,0,0,0\nq326,1,0,1,0\nq327,0,0,,\nq328,1,1,1,1\nq329,0,1,,\nq330,1,1,,\nq331,1,1,,\nq332,0,1,,\nq333,0,1,0,1\nq334,0,1,0,1\nq335,1,1,,\nq336,1,1,,\nq337,1,1,,\nq338,1,1,,\nq339,1,0,,\nq340,1,0,1,0\nq341,1,1,1,0\nq342,1,1,,\nq343,0,0,,\nq344,0,1,0,0\nq345,1,0,,\nq346,1,1,,\nq347,1,1,,\nq348,1,0,,\nq349,1,1,,\nq350,1,1,1,1\nq351,0,1,,\nq352,0,1,,\nq353,1,1,,\nq354,1,1,,\nq355,1,0,,\nq356,1,1,,\nq357,0,0,0,0\nq358,1,0,,\nq359,1,1,,\nq360,1,1,,\nq361,1,1,,\nq362,1,1,1,1\nq363,1,0,,\nq364,1,0,,\nq365,1,1,,\nq366,1,1,1,1\nq367,1,1,,\nq368,1,0,,\nq369,1,1,,\nq370,0,1,0,1\nq371,1,1,,\nq372,1,1,1,1\nq373,1,1,,\nq374,1,1,1,1\nq375,1,1,1,1\nq376,0,0,0,0\nq377,1,0,,\nq378,1,1,,\nq379,1,1,,\nq380,0,1,,\nq381,0,0,,\nq382,1,1,,\nq383,1,1,,\nq384,1,1,,\nq385,1,1,,\nq386,1,1,,\nq387,1,1,,\nq388,1,1,,\nq389,1,0,,\nq390,1,0,1,0\nq391,1,1,,\nq392,1,1,1,1\nq393,1,0,,\nq394,1,1,,\nq395,1,1,,\nq396,0,1,,\nq397,0,1,0,1\nq398,0,1,0,1\nq399,1,1,,\nq400,1,1,,\nq401,0,1,,\nq402,0,0,,\nq403,1,1,1,1\nq404,1,1,1,1\nq405,1,1,,\nq406,1,1,,\nq407,1,1,1,1\nq408,0,0,,\nq409,0,0,0,0\nq410,0,1,,\nq411,1,1,,\nq412,1,1,1,1\nq413,1,1,,\nq414,1,1,,\nq415,1,1,,\nq416,1,1,,\nq417,1,0,,\nq418,0,1,,\nq419,1,1,1,1\nq420,1,1,,\nq421,0,1,0,1\nq422,1,1,,\nq423,1,0,1,0\nq424,1,1,,\nq425,1,1,,\nq426,1,1,,\nq427,0,1,0,1\nq428,0,1,0,0\nq429,0,1,,\nq430,0,1,,\nq431,1,1,,\nq432,1,1,,\nq433,1,1,,\nq434,1,1,,\nq435,0,1,0,1\nq436,1,1,,\nq437,1,1,1,1\nq438,1,0,1,0\nq439,1,1,1,1\nq440,1,1,,\nq441,1,0,,\nq442,1,1,,\nq443,1,1,,\nq444,1,1,,\nq445,0,1,,\nq446,1,1,,\nq447,0,1,,\nq448,1,1,1,1\nq449,1,1,1,1\nq450,0,1,,\nq451,0,1,0,1\nq452,1,1,1,1\nq453,1,1,1,1\nq454,1,1,,\nq455,1,1,1,1\nq456,0,0,,\nq457,1,1,,\nq458,1,1,,\nq459,0,0,0,0\nq460,0,1,,\nq461,1,0,,\nq462,0,1,,\nq463,0,1,,\nq464,1,0,,\nq465,1,0,,\nq466,0,0,,\nq467,1,1,1,1\nq468,1,1,,\nq469,0,1,0,1\nq470,1,1,,\nq471,1,0,,\nq472,1,1,,\nq473,1,1,,\nq474,1,1,,\nq475,1,1,,\nq476,1,1,1,1\nq477,0,1,,\nq478,1,0,,\nq479,1,1,,\nq480,0,0,,\nq481,1,1,1,1\nq482,1,1,,\nq483,1,1,,\nq484,1,1,,\nq485,1,1,,\nq486,1,0,1,0\nq487,1,1,1,1\nq488,1,1,,\nq489,1,1,1,1\nq490,1,1,,\nq491,1,1,,\nq492,0,1,,\nq493,0,1,0,1\nq494,1,1,,\nq495,0,1,,\nq496,1,0,,\nq497,1,1,1,1\nq498,1,0,,\nq499,1,1,,\nq500,1,0,1,0\nq501,0,1,,\nq502,0,1,,\nq503,0,1,,\nq504,1,1,,\nq505,1,1,,\nq506,1,1,,\nq507,1,1,1,1\nq508,0,1,,\nq509,0,1,,\nq510,1,1,1,1\nq511,0,1,,\nq512,1,0,,\nq513,1,1,,\nq514,0,1,,\nq515,0,0,,\nq516,1,0,,\nq517,1,1,,\nq518,1,1,,\nq519,1,1,,\nq520,1,1,,\nq521,1,1,,\nq522,1,1,,\nq523,1,1,1,1\nq524,0,1,,\nq525,0,0,,\nq526,1,1,,\nq527,1,0,,\nq528,1,1,,\nq529,1,1,,\nq530,1,0,,\nq531,0,1,,\nq532,1,1,,\nq533,1,1,1,1\nq534,1,1,,\nq535,1,1,,\nq536,1,0,,\nq537,0,1,0,1\nq538,1,0,1,0\nq539,0,1,,\nq540,1,1,,\nq541,1,1,,\nq542,1,0,,\nq543,0,1,,\nq544,1,1,,\nq545,1,1,,\nq546,1,1,1,0\nq547,1,1,,\nq548,0,0,,\nq549,1,0,,\nq550,0,1,,\nq551,1,1,1,0\nq552,1,1,,\nq553,1,0,1,0\nq554,1,1,,\nq555,1,1,1,1\nq556,1,1,1,1\nq557,1,1,,\nq558,1,0,1,0\nq559,1,1,,\nq560,0,1,,\nq561,1,1,,\nq562,1,0,,\nq563,1,1,,\nq564,1,0,,\nq565,1,1,1,1\nq566,1,1,,\nq567,1,1,,\nq568,0,1,,\nq569,1,0,,\nq570,0,1,,\nq571,1,1,,\nq572,1,1,,\nq573,0,0,,\nq574,1,1,,\nq575,0,1,,\nq576,0,1,,\nq577,1,1,,\nq578,1,1,,\nq579,1,1,,\nq580,0,1,,\nq581,0,1,,\nq582,1,1,1,1\nq583,1,0,1,0\nq584,1,1,,\nq585,1,1,,\nq586,1,1,,\nq587,1,0,,\nq588,1,1,,\nq589,1,0,,\nq590,1,1,,\nq591,1,1,1,1\nq592,1,1,,\nq593,1,1,1,1\nq594,1,1,,\nq595,1,1,,\nq596,1,1,,\nq597,1,1,,\nq598,0,1,,\nq599,1,1,,\nq600,1,1,,\nq601,1,0,,\nq602,1,1,,\nq603,1,1,,\nq604,1,1,,\nq605,0,1,0,1\nq606,1,1,,\nq607,1,1,,\nq608,1,0,,\nq609,0,1,,\nq610,0,1,,\nq611,1,1,,\nq612,0,0,,\nq613,0,0,,\nq614,1,0,,\nq615,0,1,0,1\nq616,1,1,1,1\nq617,1,1,,\nq618,0,1,,\nq619,1,1,,\nq620,1,1,1,1\nq621,1,1,,\nq622,1,1,,\nq623,1,0,1,0\nq624,0,1,,\nq625,0,1,,\nq626,1,0,1,0\nq627,1,1,,\nq628,0,0,,\nq629,0,1,,\nq630,0,1,,\nq631,0,1,0,1\nq632,0,1,0,0\nq633,0,1,,\nq634,0,1,,\nq635,1,1,,\nq636,1,1,1,0\nq637,0,1,,\nq638,1,1,,\nq639,1,1,1,1\nq640,0,1,,\nq641,0,1,,\nq642,1,1,1,1\nq643,1,1,1,1\nq644,1,1,1,0\nq645,1,0,1,0\nq646,1,1,1,1\nq647,0,1,,\nq648,1,1,,\nq649,0,0,0,0\nq650,1,1,,\nq651,1,1,,\nq652,1,1,1,0\nq653,1,1,,\nq654,0,1,,\nq655,1,1,,\nq656,0,1,,\nq657,1,1,1,1\nq658,1,1,,\nq659,1,0,,\nq660,1,1,,\nq661,0,1,,\nq662,1,1,,\nq663,0,1,0,1\nq664,1,1,,\nq665,0,0,,\nq666,0,1,,\nq667,1,1,1,1\nq668,1,1,,\nq669,1,1,1,0\nq670,1,0,,\nq671,0,0,0,0\nq672,1,1,,\nq673,1,1,,\nq674,1,1,,\nq675,1,1,,\nq676,1,1,1,0\nq677,0,0,,\nq678,0,0,,\nq679,0,1,,\nq680,1,1,1,1\nq681,1,1,,\nq682,1,0,1,0\nq683,1,1,,\nq684,1,1,,\nq685,1,1,,\nq686,0,1,0,1\nq687,0,0,0,0\nq688,1,1,,\nq689,1,1,1,1\nq690,1,1,,\nq691,1,1,1,1\nq692,1,0,,\nq693,1,1,,\nq694,1,1,,\nq695,1,1,,\nq696,1,0,1,0\nq697,1,1,,\nq698,1,1,,\nq699,1,1,1,1\nq700,0,0,,\nq701,0,0,,\nq702,1,0,,\nq703,1,1,1,1\nq704,0,1,,\nq705,1,1,,\nq706,1,1,,\nq707,1,1,,\nq708,1,0,,\nq709,1,1,,\nq710,1,1,,\nq711,1,1,,\nq712,0,1,,\nq713,1,1,,\nq714,0,1,,\nq715,1,0,,\nq716,0,1,,\nq717,1,1,,\nq718,0,0,,\nq719,0,0,,\nq720,1,1,,\nq721,1,1,,\nq722,1,1,,\nq723,1,1,,\nq724,1,1,,\nq725,0,0,,\nq726,1,0,,\nq727,1,1,1,1\nq728,1,1,,\nq729,1,1,,\nq730,1,1,,\nq731,1,0,1,0\nq732,0,1,0,0\nq733,1,1,,\nq734,1,1,1,1\nq735,0,0,,\nq736,0,1,0,1\nq737,1,1,,\nq738,1,1,,\nq739,0,1,,\nq740,1,1,,\nq741,0,0,,\nq742,1,1,,\nq743,1,1,,\nq744,1,1,,\nq745,1,1,,\nq746,1,1,1,1\nq747,1,1,,\nq748,0,1,,\nq749,0,1,,\nq750,1,1,,\nq751,1,1,,\nq752,1,1,,\nq753,1,0,,\nq754,1,1,1,1\nq755,0,0,,\nq756,0,1,,\nq757,1,1,,\nq758,1,1,,\nq759,1,1,1,1\nq760,1,0,,\nq761,1,1,,\nq762,1,1,,\nq763,1,0,,\nq764,0,1,,\nq765,1,1,1,0\nq766,1,1,,\nq767,0,0,,\nq768,0,1,,\nq769,0,1,,\nq770,1,1,,\nq771,1,1,1,1\nq772,1,0,1,0\nq773,1,1,1,1\nq774,1,1,,\nq775,1,1,,\nq776,0,1,,\nq777,0,1,,\nq778,0,1,,\nq779,1,1,,\nq780,1,1,,\nq781,1,1,1,0\nq782,0,1,,\nq783,1,1,1,1\nq784,1,1,,\nq785,0,1,,\nq786,1,1,,\nq787,1,1,,\nq788,1,1,1,0\nq789,0,1,,\nq790,0,0,,\nq791,1,1,,\nq792,1,1,,\nq793,0,1,,\nq794,1,1,,\nq795,0,1,,\nq796,1,1,,\nq797,0,1,,\nq798,1,0,,\nq799,0,0,,\nq800,1,1,,\nq801,1,1,1,1\nq802,1,1,,\nq803,0,1,,\nq804,1,1,,\nq805,1,0,,\nq806,0,1,,\nq807,1,1,,\nq808,0,1,,\nq809,1,1,,\nq810,1,1,,\nq811,1,1,,\nq812,1,1,1,0\nq813,1,1,,\nq814,1,1,,\nq815,1,1,,\nq816,0,1,0,0\nq817,0,1,0,0\nq818,1,1,,\nq819,1,1,,\nq820,1,1,,\nq821,0,1,,\nq822,1,0,,\nq823,1,1,,\nq824,1,1,,\nq825,1,1,1,0\nq826,1,1,,\nq827,1,1,,\nq828,1,1,,\nq829,0,1,,\nq830,1,1,,\nq831,1,1,,\nq832,1,1,,\nq833,1,1,1,1\nq834,0,1,0,1\nq835,1,1,,\nq836,0,1,,\nq837,1,0,,\nq838,0,1,,\nq839,1,1,1,1\nq840,0,0,,\nq841,0,0,,\nq842,1,1,1,0\nq843,1,1,1,0\nq844,0,1,,\nq845,1,1,1,1\nq846,1,1,,\nq847,1,1,1,1\nq848,1,0,,\nq849,1,1,,\nq850,1,1,1,1\nq851,1,1,,\nq852,0,0,,\nq853,1,1,1,1\nq854,0,0,0,0\nq855,1,1,,\nq856,1,1,,\nq857,0,1,0,1\nq858,1,1,1,1\nq859,0,1,,\nq860,0,1,,\nq861,1,1,1,1\nq862,1,1,,\nq863,1,1,,\nq864,0,1,,\nq865,1,1,,\nq866,1,1,1,1\nq867,1,1,,\nq868,0,1,,\nq869,1,0,,\nq870,1,1,,\nq871,1,1,,\nq872,1,0,,\nq873,0,1,,\nq874,1,0,1,0\nq875,1,1,,\nq876,1,1,1,1\nq877,1,1,,\nq878,1,1,1,1\nq879,1,1,,\nq880,1,1,,\nq881,1,1,,\nq882,1,0,,\nq883,1,1,1,1\nq884,1,1,1,0\nq885,0,1,,\nq886,1,1,,\nq887,1,0,1,0\nq888,1,1,,\nq889,0,1,,\nq890,1,1,1,1\nq891,0,1,,\nq892,0,1,,\nq893,0,0,0,0\nq894,0,1,,\nq895,1,1,,\nq896,1,1,,\nq897,1,1,,\nq898,1,1,,\nq899,1,1,,\nq900,0,0,,\nq901,1,1,,\nq902,1,1,,\nq903,1,1,1,1\nq904,0,1,0,0\nq905,0,0,,\nq906,1,1,,\nq907,1,1,,\nq908,1,0,,\nq909,1,1,,\nq910,1,1,,\nq911,1,0,,\nq912,1,1,,\nq913,0,0,,\nq914,0,0,,\nq915,0,1,0,1\nq916,1,1,,\nq917,0,1,,\nq918,1,1,1,1\nq919,1,1,,\nq920,1,1,1,0\nq921,1,0,1,0\nq922,1,1,,\nq923,0,1,0,1\nq924,0,0,,\nq925,1,1,,\nq926,1,1,,\nq927,1,0,,\nq928,1,1,,\nq929,1,1,1,0\nq930,1,1,1,1\nq931,1,1,,\nq932,1,1,1,1\nq933,0,1,,\nq934,0,1,,\nq935,0,1,,\nq936,0,1,,\nq937,0,1,,\nq938,0,1,,\nq939,0,1,,\nq940,1,1,,\nq941,0,1,,\nq942,1,1,,\nq943,1,1,,\nq944,1,1,,\nq945,1,1,,\nq946,1,1,,\nq947,1,1,,\nq948,1,1,,\nq949,0,0,,\nq950,1,1,1,1\nq951,1,1,,\nq952,0,0,0,0\nq953,0,0,,\nq954,1,1,,\nq955,0,1,,\nq956,1,0,,\nq957,0,1,,\nq958,0,1,0,0\nq959,1,1,,\nq960,1,1,,\nq961,1,1,1,1\nq962,1,0,,\nq963,1,1,,\nq964,1,0,,\nq965,0,1,,\nq966,0,0,,\nq967,1,1,,\nq968,1,1,,\nq969,0,1,0,1\nq970,1,1,,\nq971,1,1,1,1\nq972,1,1,,\nq973,0,0,0,0\nq974,1,1,,\nq975,1,0,1,0\nq976,1,1,,\nq977,1,1,,\nq978,0,1,,\nq979,1,1,,\nq980,1,1,1,1\nq981,1,1,,\nq982,1,1,,\nq983,0,1,,\nq984,1,1,,\nq985,0,1,,\nq986,1,1,,\nq987,1,1,1,1\nq988,1,1,,\nq989,1,1,,\nq990,1,0,,\nq991,0,1,,\nq992,1,1,,\nq993,1,1,,\nq994,0,1,,\nq995,1,1,,\nq996,1,1,,\nq997,0,1,,\nq998,1,1,,\nq999,1,1,1,0\nq1000,1,1,,\nq1001,1,0,,\nq1002,1,1,,\nq1003,0,1,,\nq1004,1,1,,\nq1005,1,0,,\nq1006,1,1,,\nq1007,1,1,,\nq1008,1,1,1,1\nq1009,1,1,,\nq1010,1,1,,\nq1011,1,1,,\nq1012,0,1,0,1\nq1013,1,1,,\nq1014,1,0,,\nq1015,0,1,,\nq1016,1,1,,\nq1017,0,1,,\nq1018,1,1,,\nq1019,1,0,,\nq1020,1,1,1,0\nq1021,0,0,,\nq1022,1,0,,\nq1023,0,1,,\nq1024,1,1,,\nq1025,1,1,,\nq1026,1,1,1,1\nq1027,0,1,,\nq1028,1,0,,\nq1029,1,1,1,1\nq1030,0,1,,\nq1031,0,1,,\nq1032,0,1,,\nq1033,0,1,,\nq1034,1,0,1,0\nq1035,1,0,,\nq1036,0,1,0,1\nq1037,1,0,,\nq1038,1,1,1,1\nq1039,1,1,,\nq1040,1,1,1,0\nq1041,1,1,,\nq1042,1,1,,\nq1043,1,0,,\nq1044,0,1,,\nq1045,0,1,,\nq1046,1,0,,\nq1047,1,1,,\nq1048,1,1,,\nq1049,0,0,,\nq1050,0,0,0,0\nq1051,1,1,,\nq1052,1,1,,\nq1053,1,1,,\nq1054,0,0,,\nq1055,1,1,,\nq1056,0,1,0,1\nq1057,1,1,,\nq1058,1,1,,\nq1059,1,1,1,1\nq1060,1,1,1,1\nq1061,1,1,,\nq1062,1,1,,\nq1063,0,1,,\nq1064,0,1,,\nq1065,0,1,,\nq1066,0,1,,\nq1067,0,0,,\nq1068,1,1,,\nq1069,1,1,,\nq1070,0,1,,\nq1071,0,1,,\nq1072,1,1,,\nq1073,1,1,,\nq1074,1,0,,\nq1075,1,1,,\nq1076,0,1,0,1\nq1077,0,1,0,1\nq1078,1,1,,\nq1079,1,0,1,0\nq1080,1,1,,\nq1081,0,1,,\nq1082,1,1,,\nq1083,1,0,,\nq1084,1,1,,\nq1085,0,1,0,1\nq1086,1,1,,\nq1087,1,1,,\nq1088,1,1,,\nq1089,1,0,1,0\nq1090,1,1,,\nq1091,1,1,,\nq1092,0,1,,\nq1093,0,1,0,1\nq1094,1,1,1,1\nq1095,1,1,,\nq1096,0,1,,\nq1097,0,1,,\nq1098,1,1,,\nq1099,1,1,,\nq1100,1,0,1,0\nq1101,0,1,0,1\nq1102,1,0,,\nq1103,1,1,,\nq1104,1,1,,\nq1105,0,1,0,0\nq1106,1,0,,\nq1107,1,1,,\nq1108,0,1,,\nq1109,0,1,,\nq1110,0,1,,\nq1111,1,1,,\nq1112,1,1,1,1\nq1113,0,1,,\nq1114,0,1,,\nq1115,1,1,,\nq1116,1,0,,\nq1117,1,0,,\nq1118,0,1,,\nq1119,1,1,1,1\nq1120,1,1,,\nq1121,0,1,,\nq1122,1,1,1,1\nq1123,1,1,,\nq1124,0,0,,\nq1125,1,1,,\nq1126,1,1,,\nq1127,1,0,1,0\nq1128,1,1,,\nq1129,1,0,,\nq1130,0,1,,\nq1131,0,1,,\nq1132,1,0,,\nq1133,1,1,,\nq1134,1,0,,\nq1135,0,1,,\nq1136,1,0,,\nq1137,0,1,0,1\nq1138,1,1,1,1\nq1139,0,1,,\nq1140,1,1,1,1\nq1141,0,1,,\nq1142,1,1,1,1\nq1143,1,1,,\nq1144,1,1,,\nq1145,0,0,,\nq1146,1,1,,\nq1147,1,1,,\nq1148,1,1,,\nq1149,1,1,1,1\nq1150,1,1,1,1\nq1151,1,1,,\nq1152,1,1,1,1\nq1153,1,0,,\nq1154,0,1,,\nq1155,0,1,0,1\nq1156,1,0,,\nq1157,1,0,1,0\nq1158,0,1,,\nq1159,0,0,,\nq1160,0,0,,\nq1161,1,1,,\nq1162,0,1,0,1\nq1163,1,0,,\nq1164,1,1,,\nq1165,1,1,,\nq1166,1,1,,\nq1167,1,1,,\nq1168,1,1,,\nq1169,1,1,1,1\nq1170,1,1,,\nq1171,1,1,,\nq1172,0,1,,\nq1173,1,1,,\nq1174,1,1,,\nq1175,1,1,,\nq1176,1,1,1,1\nq1177,1,1,,\nq1178,0,0,,\nq1179,0,0,,\nq1180,0,1,,\nq1181,1,1,,\nq1182,1,1,,\nq1183,1,1,,\nq1184,1,0,,\nq1185,0,0,0,0\nq1186,1,0,,\nq1187,1,1,1,1\nq1188,0,1,,\nq1189,0,1,,\nq1190,1,1,,\nq1191,1,0,,\nq1192,1,1,,\nq1193,1,1,,\nq1194,1,1,,\nq1195,1,0,1,0\nq1196,1,1,,\nq1197,1,1,1,1\nq1198,0,1,,\nq1199,0,0,0,0\nq1200,0,1,,\n","rate":25}];
+const $=id=>document.getElementById(id);
+const TEAMS=200,LAST=2000,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let stops,frame;
+for(const id of ['c0','c1'])$(id).append(...Array.from({length:TEAMS},()=>document.createElement('i')));
+function race(seed){
+  const rand=random(seed);stops=[[],[]];
+  for(let t=0;t<TEAMS;t++){
+    const tests=[new UsualTest(),new QuickReferee()],done=[Infinity,Infinity];
+    for(let n=1;n<=LAST;n++){
+      const hard=rand()<.5?.5:.9,z=(rand()<hard)-(rand()<hard);
+      tests.forEach((x,i)=>{if(done[i]===Infinity&&x.see(z))done[i]=n});
+    }
+    done.forEach((d,i)=>stops[i].push(d));
+  }
+}
+function draw(n){
+  $('n').textContent=n.toLocaleString('en');$('slide').value=n;
+  stops.forEach((s,i)=>{let c=0;const cards=$('c'+i).children;s.forEach((d,j)=>{const on=d<=n;c+=on;cards[j].classList.toggle('on',on)});$('s'+i).textContent=Math.round(100*c/TEAMS)+'%'});
+}
+function play(seed){
+  cancelAnimationFrame(frame);race(seed);
+  if(still){draw(LAST);return}
+  const start=performance.now();
+  const tick=now=>{const p=Math.min(1,Math.max(0,(now-start)/7000));draw(Math.round(LAST*p*p/10)*10);if(p<1)frame=requestAnimationFrame(tick)};
+  frame=requestAnimationFrame(tick);
+}
+$('again').onclick=()=>play(Math.floor(Math.random()*2**31));
+$('slide').oninput=e=>{cancelAnimationFrame(frame);draw(+e.target.value)};
+play(2026);
+
+function chart(r,margin){
+  const box=$('plot'),W=Math.max(320,box.clientWidth),H=W<500?230:280,L=44,R=12,T=12,B=30;
+  const max=Math.min(1,Math.max(.1,...r.path.slice(Math.min(20,r.n-1)).map(p=>Math.max(Math.abs(p.low),Math.abs(p.high)))));
+  const x=n=>L+(W-L-R)*(r.n<2?0:(n-1)/(r.n-1)),y=v=>T+(H-T-B)*(1-(Math.max(-max,Math.min(max,v))+max)/(2*max));
+  const some=r.path.filter((_,i)=>r.n<700||i%Math.ceil(r.n/700)===0||i===r.n-1);
+  const line=f=>some.map(p=>`${x(p.n).toFixed(1)},${y(f(p)).toFixed(1)}`);
+  const tick=max>.5?.5:max>.25?.2:max>.12?.1:.05,ticks=[];for(let v=-Math.floor(max/tick+1e-9)*tick;v<=max+1e-9;v+=tick)ticks.push(Math.round(v*100)/100);
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Range of possible differences after each question, ending from ${(100*r.low).toFixed(1)} to ${(100*r.high).toFixed(1)} points">
+  ${ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'#1c1a27':'#e4e2ec'}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v>0?'+':''}${Math.round(100*v)}</text>`).join('')}
+  ${margin?`<rect x="${L}" width="${W-L-R}" y="${y(margin)}" height="${y(-margin)-y(margin)}" fill="#1c1a27" opacity=".08"/>`:''}
+  <polygon points="${[...line(p=>p.high),...line(p=>p.low).reverse()].join(' ')}" fill="#c9d8f6" opacity=".85"/>
+  <polyline points="${line(p=>p.estimate).join(' ')}" fill="none" stroke="#2c5fc9" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="#1c1a27"/>
+  <text x="${W-R}" y="${T+10}" text-anchor="end">B better ↑</text><text x="${W-R}" y="${H-B-6}" text-anchor="end">A better ↓</text>
+  <text x="${L}" y="${H-8}">1</text><text x="${W-R}" y="${H-8}" text-anchor="end">${r.n} questions</text>
+  <line id="hair" y1="${T}" y2="${H-B}" stroke="#5f5b70" visibility="hidden"/></svg><div id="tip"></div>`;
+  const svg=box.firstElementChild,tip=$('tip'),hair=$('hair'),f=v=>(v>0?'+':'')+(100*v).toFixed(1);
+  svg.onpointermove=e=>{const q=svg.getBoundingClientRect(),px=(e.clientX-q.left)*W/q.width;
+    const p=r.path[Math.max(0,Math.min(r.n-1,Math.round((px-L)/(W-L-R)*(r.n-1))))],at=x(p.n);
+    hair.setAttribute('x1',at);hair.setAttribute('x2',at);hair.setAttribute('visibility','visible');
+    tip.textContent=`Question ${p.n}: ${f(p.low)} to ${f(p.high)}, estimate ${f(p.estimate)}`;tip.style.display='block';
+    tip.style.left=Math.max(0,Math.min(q.width-tip.offsetWidth,at*q.width/W-tip.offsetWidth/2))+'px'};
+  svg.onpointerleave=()=>{tip.style.display='none';hair.setAttribute('visibility','hidden')};
+}
+let latest;
+function decide(){
+  try{
+    const margin=Number($('margin').value||0)/100,options={margin};
+    if($('rate').value)options.auditRate=Number($('rate').value)/100;
+    const rows=parse($('csv').value);
+    if(rows.length>20000)throw new Error('This page handles up to 20,000 questions. Use the command line for more.');
+    const r=judge(rows,options),[head,...rest]=explain(r,options);
+    $('verdict').textContent=head;$('why').replaceChildren(...rest.map(t=>Object.assign(document.createElement('p'),{textContent:t})));
+    latest=()=>chart(r,margin);latest();
+  }catch(e){$('verdict').textContent='These results can’t be read yet.';$('why').replaceChildren(Object.assign(document.createElement('p'),{textContent:e.message}));$('plot').replaceChildren();latest=null}
+}
+const buttons=EXAMPLES.map(({label,csv,rate})=>{const b=Object.assign(document.createElement('button'),{type:'button',textContent:label});
+  b.onclick=()=>{buttons.forEach(o=>o.setAttribute('aria-pressed',o===b));$('csv').value=csv;$('margin').value=0;$('rate').value=rate??'';decide()};return b});
+$('pick').append(...buttons);
+$('judge').onclick=()=>{buttons.forEach(o=>o.setAttribute('aria-pressed',false));decide();$('verdict').scrollIntoView({block:'center',behavior:still?'auto':'smooth'})};
+buttons[0].click();
+let width=innerWidth;addEventListener('resize',()=>{if(innerWidth!==width){width=innerWidth;latest?.()}});
+</script>
+</body>
+</html>

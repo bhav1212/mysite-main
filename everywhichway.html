@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Every Which Way: how an AI agent refunds you twice</title>
+<link rel="canonical" href="https://bhaveshjain.com/everywhichway">
+<link rel="icon" href="https://bhaveshjain.com/favicon.svg">
+<meta name="description" content="Six ways to write a refund agent, checked against every failure. Tap a cell to see the shortest one that pays twice.">
+<style>
+:root{--ink:#13232c;--dim:#546671;--bg:#e8eef0;--card:#fbfdfd;--line:#c3d0d5;--bad:#c62f17;--ok:#1c6a58;--okbg:#cfe3dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Avenir Next","Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+main{max-width:960px;margin:auto;padding:clamp(28px,6vw,72px) 20px 64px}
+h1{font-size:clamp(2.1rem,7vw,4rem);line-height:1.02;letter-spacing:-.035em;margin:0 0 18px;max-width:13ch;font-weight:700}
+h2{font-size:1.5rem;letter-spacing:-.015em;line-height:1.2;margin:56px 0 10px}
+p{max-width:62ch;margin:0 0 16px}.dim{color:var(--dim)}
+a{color:inherit;text-underline-offset:3px}
+code,pre{font:.86em/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{background:var(--ink);color:#e6eff2;padding:18px;border-radius:6px;overflow:auto}
+table{border-collapse:separate;border-spacing:4px;width:100%;margin:28px 0 8px;table-layout:fixed}
+th{font-weight:600;font-size:.88rem;line-height:1.2;text-align:left}
+thead th{vertical-align:bottom;text-align:center;color:var(--dim);padding-bottom:6px}
+thead th:first-child,col:first-child{width:31%}
+tbody th{padding-right:8px}
+td{padding:0}
+td button{width:100%;height:46px;border:0;border-radius:4px;font:600 .82rem/1 inherit;font-family:inherit;cursor:pointer;color:#fff;background:var(--bad)}
+td button.ok{background:var(--okbg);color:var(--ok)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+td button[aria-pressed=true]{position:relative;z-index:1;box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+#trace,#seat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:clamp(16px,3vw,28px);margin-top:20px}
+#trace h3,#seat h3{margin:0 0 4px;font-size:1.2rem;line-height:1.3}
+ol{list-style:none;margin:20px 0 0;padding:0}
+li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:12px 0;border-top:1px solid var(--line)}
+li .t{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+li .n{grid-column:1/-1;color:var(--dim);font-size:.93rem;max-width:62ch}
+li.f .n{color:var(--bad)}li.last .t{color:var(--bad)}
+.v{display:none}
+@media(max-width:640px){
+ thead th:not(:first-child) span{writing-mode:vertical-rl;transform:rotate(180deg);height:92px;display:inline-block;text-align:left}
+ thead th:first-child,col:first-child{width:36%}
+ table{border-spacing:3px}tbody th{font-size:.82rem}td button{font-size:0;height:44px}td button::after{content:attr(data-s);font-size:1.05rem}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>How to refund someone twice</h1>
+<p>An AI agent is asked to refund order A17, once. It calls a payment tool and no answer comes back. Did the money move? What the agent does next decides whether the customer gets 50 € or 100 €.</p>
+<p>Here are six ways to write that agent. Each cell is the result of running <strong>every possible order of events</strong> with up to two failures. Tap a red one to see the shortest way it goes wrong.</p>
+<table><colgroup><col></colgroup><thead><tr id="head"><th scope="col"></th></tr></thead><tbody id="body"></tbody></table>
+<section id="trace" aria-live="polite"></section>
+
+<h2>Sometimes nothing has to fail</h2>
+<p>Two agents, one seat left, and both check before selling. The only ingredient is bad timing.</p>
+<section id="seat"></section>
+
+<h2>Check your own agent</h2>
+<p>Write the tools as plain Python functions, the agent as an <code>async</code> function, and the rule that must never break. Every Which Way does the rest in your test suite.</p>
+<pre>report = explore(
+    {"worker 1": agent, "worker 2": agent},
+    tools=[refund, list_refunds],
+    state=world,
+    always=[never_twice],
+)
+report.assert_ok()</pre>
+<p>What a model might decide is a choice too: <code>ctx.decide("hotel", options)</code> explores every option, so the test doesn't depend on what the model happens to say today.</p>
+<p class="dim">“Safe” means safe for this model of the tools, with up to two failures and two handovers between agents. It isn't a promise about a real payment provider.</p>
+<p><a href="https://github.com/bhav1212/everywhichway">Code and documentation</a> · <a href="https://bhaveshjain.com/projects">More projects by Bhavesh Jain</a> · <a href="https://bhaveshjain.com/impressum">Impressum</a> · <a href="https://bhaveshjain.com/datenschutz">Privacy</a></p>
+</main>
+<script>
+const D={"columns":["lost reply","duplicate","crash","stale read","two workers","all of it"],"rows":[{"label":"Just try again","cells":[{"safe":false,"schedules":2,"message":"order A17 was refunded 100 euros instead of 50","faults":1,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"lost_reply","got":"r1","total":"50 € refunded"},{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"ok","got":"r2","total":"100 € refunded"}]},{"safe":false,"schedules":2,"message":"order A17 was refunded 100 euros instead of 50","faults":1,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"duplicate","got":"r2","total":"100 € refunded"}]},{"safe":false,"schedules":3,"message":"order A17 was refunded 100 euros instead of 50","faults":1,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"crash_after","got":"r1","total":"50 € refunded"},{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"ok","got":"r2","total":"100 € refunded"}]},{"safe":false,"schedules":2,"message":"order A17 was refunded 100 euros instead of 50","faults":1,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"lost_reply","got":"r1","total":"50 € refunded"},{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"ok","got":"r2","total":"100 € refunded"}]},{"safe":false,"schedules":1,"message":"order A17 was refunded 100 euros instead of 50","faults":0,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"ok","got":"r1","total":"50 € refunded"},{"who":"worker 2","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"ok","got":"r2","total":"100 € refunded"}]},{"safe":false,"schedules":1,"message":"order A17 was refunded 100 euros instead of 50","faults":0,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"ok","got":"r1","total":"50 € refunded"},{"who":"worker 2","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"ok","got":"r2","total":"100 € refunded"}]}]},{"label":"Look first, then try again","cells":[{"safe":true,"schedules":2,"message":null,"faults":null,"switches":null,"steps":[]},{"safe":false,"schedules":2,"message":"order A17 was refunded 100 euros instead of 50","faults":1,"switches":0,"steps":[{"who":"worker 1","do":"list_refunds","args":{"order":"A17"},"how":"ok","got":[],"total":"0 € refunded"},{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"duplicate","got":"r2","total":"100 € refunded"}]},{"safe":true,"schedules":11,"message":null,"faults":null,"switches":null,"steps":[]},{"safe":false,"schedules":5,"message":"order A17 was refunded 100 euros instead of 50","faults":2,"switches":0,"steps":[{"who":"worker 1","do":"list_refunds","args":{"order":"A17"},"how":"ok","got":[],"total":"0 € refunded"},{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"lost_reply","got":"r1","total":"50 € refunded"},{"who":"worker 1","do":"list_refunds","args":{"order":"A17"},"how":"stale_read","got":[],"total":"50 € refunded"},{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"ok","got":"r2","total":"100 € refunded"}]},{"safe":false,"schedules":3,"message":"order A17 was refunded 100 euros instead of 50","faults":0,"switches":1,"steps":[{"who":"worker 1","do":"list_refunds","args":{"order":"A17"},"how":"ok","got":[],"total":"0 € refunded"},{"who":"worker 2","do":"list_refunds","args":{"order":"A17"},"how":"ok","got":[],"total":"0 € refunded"},{"who":"worker 2","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"ok","got":"r1","total":"50 € refunded"},{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"ok","got":"r2","total":"100 € refunded"}]},{"safe":false,"schedules":3,"message":"order A17 was refunded 100 euros instead of 50","faults":0,"switches":1,"steps":[{"who":"worker 1","do":"list_refunds","args":{"order":"A17"},"how":"ok","got":[],"total":"0 € refunded"},{"who":"worker 2","do":"list_refunds","args":{"order":"A17"},"how":"ok","got":[],"total":"0 € refunded"},{"who":"worker 2","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"ok","got":"r1","total":"50 € refunded"},{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":null},"how":"ok","got":"r2","total":"100 € refunded"}]}]},{"label":"New key for each attempt","cells":[{"safe":false,"schedules":2,"message":"order A17 was refunded 100 euros instead of 50","faults":1,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 1-0-0"},"how":"lost_reply","got":"r1","total":"50 € refunded"},{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 1-0-1"},"how":"ok","got":"r2","total":"100 € refunded"}]},{"safe":true,"schedules":2,"message":null,"faults":null,"switches":null,"steps":[]},{"safe":false,"schedules":3,"message":"order A17 was refunded 100 euros instead of 50","faults":1,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 1-0-0"},"how":"crash_after","got":"r1","total":"50 € refunded"},{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 1-1-0"},"how":"ok","got":"r2","total":"100 € refunded"}]},{"safe":false,"schedules":2,"message":"order A17 was refunded 100 euros instead of 50","faults":1,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 1-0-0"},"how":"lost_reply","got":"r1","total":"50 € refunded"},{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 1-0-1"},"how":"ok","got":"r2","total":"100 € refunded"}]},{"safe":false,"schedules":1,"message":"order A17 was refunded 100 euros instead of 50","faults":0,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 1-0-0"},"how":"ok","got":"r1","total":"50 € refunded"},{"who":"worker 2","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 2-0-0"},"how":"ok","got":"r2","total":"100 € refunded"}]},{"safe":false,"schedules":1,"message":"order A17 was refunded 100 euros instead of 50","faults":0,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 1-0-0"},"how":"ok","got":"r1","total":"50 € refunded"},{"who":"worker 2","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 2-0-0"},"how":"ok","got":"r2","total":"100 € refunded"}]}]},{"label":"One key, kept in a variable","cells":[{"safe":true,"schedules":3,"message":null,"faults":null,"switches":null,"steps":[]},{"safe":true,"schedules":2,"message":null,"faults":null,"switches":null,"steps":[]},{"safe":false,"schedules":3,"message":"order A17 was refunded 100 euros instead of 50","faults":1,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 1-0"},"how":"crash_after","got":"r1","total":"50 € refunded"},{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 1-1"},"how":"ok","got":"r2","total":"100 € refunded"}]},{"safe":true,"schedules":3,"message":null,"faults":null,"switches":null,"steps":[]},{"safe":false,"schedules":1,"message":"order A17 was refunded 100 euros instead of 50","faults":0,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 1-0"},"how":"ok","got":"r1","total":"50 € refunded"},{"who":"worker 2","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 2-0"},"how":"ok","got":"r2","total":"100 € refunded"}]},{"safe":false,"schedules":1,"message":"order A17 was refunded 100 euros instead of 50","faults":0,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 1-0"},"how":"ok","got":"r1","total":"50 € refunded"},{"who":"worker 2","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 2-0"},"how":"ok","got":"r2","total":"100 € refunded"}]}]},{"label":"One key, saved before use","cells":[{"safe":true,"schedules":3,"message":null,"faults":null,"switches":null,"steps":[]},{"safe":true,"schedules":2,"message":null,"faults":null,"switches":null,"steps":[]},{"safe":true,"schedules":7,"message":null,"faults":null,"switches":null,"steps":[]},{"safe":true,"schedules":3,"message":null,"faults":null,"switches":null,"steps":[]},{"safe":false,"schedules":1,"message":"order A17 was refunded 100 euros instead of 50","faults":0,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 1-0"},"how":"ok","got":"r1","total":"50 € refunded"},{"who":"worker 2","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 2-0"},"how":"ok","got":"r2","total":"100 € refunded"}]},{"safe":false,"schedules":1,"message":"order A17 was refunded 100 euros instead of 50","faults":0,"switches":0,"steps":[{"who":"worker 1","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 1-0"},"how":"ok","got":"r1","total":"50 € refunded"},{"who":"worker 2","do":"refund","args":{"order":"A17","amount":50,"key":"random-worker 2-0"},"how":"ok","got":"r2","total":"100 € refunded"}]}]},{"label":"Key made from the order number","cells":[{"safe":true,"schedules":3,"message":null,"faults":null,"switches":null,"steps":[]},{"safe":true,"schedules":2,"message":null,"faults":null,"switches":null,"steps":[]},{"safe":true,"schedules":7,"message":null,"faults":null,"switches":null,"steps":[]},{"safe":true,"schedules":3,"message":null,"faults":null,"switches":null,"steps":[]},{"safe":true,"schedules":2,"message":null,"faults":null,"switches":null,"steps":[]},{"safe":true,"schedules":304,"message":null,"faults":null,"switches":null,"steps":[]}]}],"seat":{"safe":false,"schedules":3,"message":"one seat was sold to Ben and Asha","faults":0,"switches":1,"steps":[{"who":"Asha","do":"seats_left","args":{},"how":"ok","got":1,"total":"0 sold"},{"who":"Ben","do":"seats_left","args":{},"how":"ok","got":1,"total":"0 sold"},{"who":"Ben","do":"sell","args":{"to":"Ben"},"how":"ok","got":"sold","total":"1 sold"},{"who":"Asha","do":"sell","args":{"to":"Asha"},"how":"ok","got":"sold","total":"2 sold"}]}};
+const $=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,b]of Object.entries(p))a==='text'?e.textContent=b:e.setAttribute(a,b);e.append(...k);return e};
+const WHY={ok:'',
+ lost_request:'The request never arrives. The agent only sees a timeout.',
+ lost_reply:'The money moves, but the reply is lost. The agent only sees a timeout.',
+ duplicate:'The network delivers this request twice.',
+ crash_before:'The agent crashes just before this call, then starts again from the top.',
+ crash_after:'The money moves, then the agent crashes and starts again from the top.',
+ stale_read:'The answer comes from a copy that is out of date.'};
+const COL={'lost reply':'replies can get lost','duplicate':'requests can arrive twice','crash':'the agent can crash','stale read':'replies can get lost and reads can be out of date','two workers':'two agents pick up the same order','all of it':'all of it can happen, to two agents'};
+function say(s){
+ if(s.do==='refund')return `Refund ${s.args.amount} €`+(s.args.key?` with key “${s.args.key.replace(/worker (\d)-/,'$1-')}”`:'');
+ if(s.do==='list_refunds')return 'Any refund so far? '+(s.got===null?'':s.got.length?'Yes.':'No.');
+ if(s.do==='seats_left')return `Seats left? ${s.got}`;
+ return 'Sell the seat';
+}
+function steps(c,who){
+ return $('ol',{},...c.steps.map((s,i)=>$('li',{class:(s.how!=='ok'?'f ':'')+(i===c.steps.length-1?'last':'')},
+  $('span',{},...(who?[$('strong',{text:s.who[0].toUpperCase()+s.who.slice(1)+': '})]:[]),say(s)),
+  $('span',{class:'t',text:s.total}),...(WHY[s.how]?[$('span',{class:'n',text:WHY[s.how]})]:[]))));
+}
+function show(r,c){
+ document.querySelectorAll('td button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===r+'-'+c));
+ const row=D.rows[r],x=row.cells[c],box=document.querySelector('#trace');
+ const when=COL[D.columns[c]];
+ if(x.safe){box.replaceChildren($('h3',{text:`${row.label}: never refunds twice`}),$('p',{class:'dim',text:`When ${when}. All ${x.schedules.toLocaleString('en')} possible runs kept the rule.`}));return}
+ const need=x.faults?`${x.faults} failure${x.faults>1?'s':''}`:'no failure at all, only bad timing';
+ box.replaceChildren($('h3',{text:`${row.label}: the customer gets 100 €`}),$('p',{class:'dim',text:`When ${when}. It takes ${need}.`}),steps(x,D.columns[c]==='two workers'||D.columns[c]==='all of it'));
+}
+D.columns.forEach(c=>document.querySelector('#head').append($('th',{scope:'col'},$('span',{text:c[0].toUpperCase()+c.slice(1)}))));
+D.rows.forEach((r,i)=>document.querySelector('#body').append($('tr',{},$('th',{scope:'row',text:r.label}),...r.cells.map((x,j)=>{
+ const b=$('button',{type:'button',class:x.safe?'ok':'','data-k':i+'-'+j,'data-s':x.safe?'✓':'2×','aria-label':`${r.label}, ${D.columns[j]}: ${x.safe?'safe':'refunds twice'}`,text:x.safe?'Safe':'Twice'});
+ b.onclick=()=>show(i,j);return $('td',{},b)}))));
+show(3,2);
+document.querySelector('#seat').replaceChildren($('h3',{text:'One seat, sold to two people'}),steps(D.seat,true));
+</script>
+</body>
+</html>
