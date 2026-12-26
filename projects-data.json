@@ -54,6 +54,20 @@
     "updated": "2026-12-13T17:24:11Z"
   },
   {
+    "name": "courses",
+    "url": "https://github.com/bhav1212/courses",
+    "description": "Free, hands-on courses with exercises that check themselves. First up: testing AI, in five short lessons.",
+    "topics": [
+      "agents",
+      "education",
+      "portfolio",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-26T14:33:56Z"
+  },
+  {
     "name": "csv-doctor",
     "url": "https://github.com/bhav1212/csv-doctor",
     "description": "Profile CSV and Excel data, review quality findings and export a reproducible pandas cleaning script.",
@@ -70,7 +84,7 @@
   {
     "name": "eval-referee",
     "url": "https://github.com/bhav1212/eval-referee",
-    "description": "",
+    "description": "Tells you when one AI model has really beaten another, even if you check after every question.",
     "topics": [
       "data",
       "portfolio",
@@ -79,12 +93,12 @@
     ],
     "language": "JavaScript",
     "stars": 0,
-    "updated": "2026-12-26T13:12:51Z"
+    "updated": "2026-12-26T14:17:25Z"
   },
   {
     "name": "everywhichway",
     "url": "https://github.com/bhav1212/everywhichway",
-    "description": "",
+    "description": "Tests an AI agent against every order of failures, up to a set limit, and shows the shortest one that breaks it.",
     "topics": [
       "agents",
       "portfolio",
@@ -93,7 +107,7 @@
     ],
     "language": "Python",
     "stars": 0,
-    "updated": "2026-12-26T13:12:48Z"
+    "updated": "2026-12-26T14:17:14Z"
   },
   {
     "name": "forkcast",
