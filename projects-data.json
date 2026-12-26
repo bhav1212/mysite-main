@@ -323,6 +323,20 @@
     "updated": "2026-12-13T15:44:24Z"
   },
   {
+    "name": "used-to-be-rare",
+    "url": "https://github.com/bhav1212/used-to-be-rare",
+    "description": "How often does heat that came once in 50 years come now? Long weather records, city by city.",
+    "topics": [
+      "data",
+      "portfolio",
+      "research",
+      "status-alpha"
+    ],
+    "language": "Python",
+    "stars": 0,
+    "updated": "2026-12-26T14:50:09Z"
+  },
+  {
     "name": "wattbench",
     "url": "https://github.com/bhav1212/wattbench",
     "description": "Benchmark local classifiers and Ollama models for quality and latency, with CPU package energy only when measured.",
