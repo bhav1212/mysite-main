@@ -82,6 +82,20 @@
     "updated": "2026-12-13T14:44:28Z"
   },
   {
+    "name": "decision-lab",
+    "url": "https://github.com/bhav1212/decision-lab",
+    "description": "Turn an AI feature idea into go, revise or stop, by testing it against the simple way.",
+    "topics": [
+      "agents",
+      "portfolio",
+      "research",
+      "status-alpha"
+    ],
+    "language": "JavaScript",
+    "stars": 0,
+    "updated": "2026-12-27T08:09:37Z"
+  },
+  {
     "name": "eval-referee",
     "url": "https://github.com/bhav1212/eval-referee",
     "description": "Tells you when one AI model has really beaten another, even if you check after every question.",
